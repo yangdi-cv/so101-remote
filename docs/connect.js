@@ -1,4 +1,4 @@
-import {cameras,closeFeeds} from './cameras.js?v=5'
+import {cameras,closeFeeds} from './cameras.js?v=6'
 // Only this named companion is contacted. Never enumerate the LAN.
 export function discover(onPair) {
   const local='http://so101-white.local:8083'
@@ -84,7 +84,7 @@ export function discover(onPair) {
   dialog.querySelector('[type=button]').onclick=()=>dialog.close()
   btn.onclick=()=>{
     if(fallback){
-      location.assign(local+'/remote/index.html#pair')
+      location.assign(local+'/remote/index.html?v=6#pair')
       return
     }
     if(!found){scan();return}

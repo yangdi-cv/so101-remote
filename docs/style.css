@@ -43,3 +43,7 @@ button:disabled{opacity:.54;cursor:default}
 #feeds{inset:5% 2% calc(3% + 34px);grid-template-columns:1fr 1fr;grid-template-rows:2fr 1fr}
 #feeds .primary{grid-area:1/1/2/3}
 }
+#modelTab[hidden]{display:none}
+.cam #cams{background:#ffab66;color:#201407;border-color:#ffab66;font-weight:700;padding:0 10px}
+.cam #cams[aria-pressed=true]{background:#143b32;color:#87f7d3;border-color:#428873}
+@media(max-width:740px){.cam{gap:4px}.cam button,.cam #cams{padding:0 6px;font-size:12px;min-width:0}.cam #reset{width:32px}}

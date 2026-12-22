@@ -4,9 +4,17 @@ let socket,watch
 function show(active){
   panel.hidden=!active
   document.querySelector('#reset').hidden=active
-  toggle.textContent=active?'3D':'CAM'
+  toggle.setAttribute('aria-pressed',String(active))
+  document.querySelector('#modelTab').hidden=!active
 }
-toggle.onclick=()=>show(panel.hidden)
+toggle.onclick=()=>{
+  if(socket){show(true);return}
+  const pair=document.querySelector('#discover')
+  if(pair.disabled && location.origin==='https://yangdi-cv.github.io'){
+    location.assign('http://so101-white.local:8083/remote/index.html?v=6#pair')
+  }else pair.click()
+}
+document.querySelector('#modelTab').onclick=()=>show(false)
 for(const tile of tiles)tile.onclick=()=>{
   const previous=panel.querySelector('.primary')
   previous.classList.remove('primary')
@@ -22,11 +30,11 @@ export function closeFeeds(){
     t.dataset.state='等待画面'
   }
   show(false)
-  toggle.hidden=true
+  toggle.disabled=false
 }
 export function cameras(code){
   closeFeeds()
-  toggle.hidden=false
+  toggle.disabled=false
   show(true)
   let ws
   function offline(){
