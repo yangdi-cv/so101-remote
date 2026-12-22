@@ -4,7 +4,7 @@
 <body><header>
 <div class="brand"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.3"><path d="M3 35h23M9 30l7-15M20 11l9 7m4 0 4 4-3 6m-5-7-3 5 4 4"/><circle cx="17" cy="10" r="5"/><circle cx="13" cy="28" r="4"/></svg>SO101</div>
 <span class="badge" id="mode">模拟模式</span><span id="status"></span>
-<div class="space"></div><button id="help" aria-label="使用说明">?</button><button id="stop"><i></i>停止</button></header>
+<div class="space"></div><button id="discover" disabled>搜索中…</button><button id="help" aria-label="使用说明">?</button><button id="stop"><i></i>停止</button></header>
 <main>
 <section id="center">
 <div id="view"></div><div id="loading">正在加载白臂模型…</div>
@@ -18,5 +18,6 @@
 <div class="legend"><em>R</em>手腕俯仰 <span>/</span> 小臂屈伸</div></section>
 <div id="notice" hidden></div></main>
 <footer><div id="readings"></div><label>速度<input aria-label="速度" id="speed" type="range" min="10" max="100" step="5" value="40"><output>40%</output></label></footer>
-<dialog><h2>SO101 操作说明</h2><p id="guide">模拟模式只在浏览器内运行，不连接机械臂。横屏双手操作，拖动模型旋转视角，双指缩放。</p><p>按住摇杆或上方按钮移动，松手停止输入。速度滑块控制最大速度。停止会锁定输入，须主动恢复。</p><p>真机请使用 Jetson 的局域网配对链接。软件停止不能代替物理断电。</p><button id="ok">知道了</button></dialog>
-<script type="module" src="app.js"></script></body></html>
+<dialog><h2>SO101 操作说明</h2><p id="guide">模拟模式只在浏览器内运行，不连接机械臂。横屏双手操作，拖动模型旋转视角，双指缩放。</p><p>按住摇杆或上方按钮移动，松手停止输入。速度滑块控制最大速度。停止会锁定输入，须主动恢复。</p><p>手机和 Jetson 连接同一 Wi-Fi，允许浏览器访问本地网络。发现白臂后点「配对」并输入密码。若未发现，请确认 Jetson 服务已启动、浏览器支持局域网 WebSocket、路由器未隔离设备，再点「重新搜索」。软件停止不能代替物理断电。</p><button id="ok">知道了</button></dialog>
+<dialog id="pair"><form><h2>配对 SO101 白臂</h2><input type="password" inputmode="numeric" autocomplete="off" placeholder="配对密码" aria-label="配对密码" maxlength="16" required><p role="status"></p><div class="pair"><button type="button">取消</button><button type="submit">配对</button></div></form></dialog>
+<script type="module" src="app.js?v=3"></script></body></html>

@@ -1,7 +1,9 @@
 import * as T from 'three'
 import {OrbitControls} from './vendor/OrbitControls.js'
 import {build} from './geometry.js'
-const $=s=>document.querySelector(s), live=!!window.jetsonMode
+import {discover} from './connect.js'
+const $=s=>document.querySelector(s)
+let live=false,resetView=()=>{}
 const keys=['shoulder_pan','shoulder_lift','elbow_flex','wrist_flex','wrist_roll','gripper']
 const labels=['底座','大臂','小臂','腕俯仰','腕旋转','夹爪']
 const initial=[0,-38,48,18,0,55], limits=[83,105,127,95,180,100]
@@ -82,10 +84,6 @@ for(const el of document.querySelectorAll('.pad,[data-key]')){
   if(live)driver?.neutral()
  }
 }
-if(live){
- $('#mode').textContent='真机 · 只读';$('#home').disabled=true
- $('#guide').textContent='真机模式仅支持白色从臂。先检查供电并解锁。每次只操作一个关节，斜推取较大分量。停止后保持扭矩，托稳后才能松劲。'
-}
 async function start(){
  const view=$('#view'),scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.01,10)
  const renderer=new T.WebGLRenderer({alpha:true,antialias:true})
@@ -93,7 +91,12 @@ async function start(){
  camera.up.set(0,0,1)
  const ctrl=new OrbitControls(camera,renderer.domElement)
  ctrl.enablePan=false;ctrl.minDistance=.31;ctrl.maxDistance=1.6;ctrl.maxPolarAngle=Math.PI*.53
- function reset(){camera.position.set(.45,-.80,.49);ctrl.target.set(.075,0,.205);ctrl.update()}
+ function reset(){
+  if(live){camera.position.set(.57,-1.02,.59);ctrl.target.set(.03,0,.276)}
+  else{camera.position.set(.45,-.80,.49);ctrl.target.set(.075,0,.205)}
+  ctrl.update()
+ }
+ resetView=reset
  reset();$('#reset').onclick=reset
  scene.add(new T.HemisphereLight(0xeaf4ff,0x758195,1.9))
  for(const [x,y,z,c,i] of [[1,-2,3,0xfff3e5,2.4],[-2,1,1,0xabbfff,1.8],[1,2,1,0xffab65,1]]){
@@ -125,16 +128,21 @@ async function start(){
   })
   arm.updateCable();renderer.render(scene,camera)
  })
- if(live){
-  driver=window.jetsonMode(vector,(s,j,msg,delay)=>{
+}
+function connect(transport){
+ live=true;resetView();driver=transport;clear();stopped=false
+ $('#stop').className='';$('#stop').innerHTML='<i></i>停止'
+ $('#guide').textContent='真机一次只操作一个关节，斜推取较大分量。停止后保持扭矩，托稳后才能松劲。'
+ $('#mode').textContent='真机 · 只读';$('#home').disabled=true
+ return {read:vector,paint(s,j,msg,delay){
    if(state!==s){clear();document.querySelectorAll('dialog[open]').forEach(d=>d.close())}
    state=s;if(j)pose=keys.map(k=>j[k])
    $('#mode').textContent='真机 · '+({idle:'只读',running:'控制中',holding:'保持',offline:'离线',busy:'占用'}[s]||'等待')
    $('#home').textContent=s==='holding'?'托稳并松劲':s==='running'?'已解锁':'解锁控制'
-   $('#home').disabled=!['idle','holding'].includes(s)
+   $('#home').disabled=!ready||!['idle','holding'].includes(s)
    $('#status').textContent=delay?delay+' ms':''
    notice(msg)
-  })
- }
+  }}
 }
+discover(connect)
 start().catch(e=>{ready=false;$('#loading').hidden=false;$('#loading').textContent='无法加载三维模型，请检查 WebGL 并刷新。';console.error(e)})
