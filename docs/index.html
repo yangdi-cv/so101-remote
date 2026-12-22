@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101216"><title>SO101 · 机械臂遥控器</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=5">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 <body><header>
 <div class="brand"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.3"><path d="M3 35h23M9 30l7-15M20 11l9 7m4 0 4 4-3 6m-5-7-3 5 4 4"/><circle cx="17" cy="10" r="5"/><circle cx="13" cy="28" r="4"/></svg>SO101</div>
@@ -8,7 +8,12 @@
 <main>
 <section id="center">
 <div id="view"></div><div id="loading">正在加载白臂模型…</div>
-<div class="cam"><button id="reset" title="恢复视角" aria-label="恢复视角"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/></svg></button><button id="home">复位姿态</button></div>
+<div id="feeds" hidden>
+<button class="primary"><img alt=""><span>腕部 RGB</span></button>
+<button><img alt=""><span>机身 RGB</span></button>
+<button><img alt=""><span>深度 · 0.2–3 m</span><small>近　　远</small></button>
+</div>
+<div class="cam"><button id="cams" hidden>CAM</button><button id="reset" title="恢复视角" aria-label="恢复视角"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/></svg></button><button id="home">复位姿态</button></div>
 </section>
 <section class="wing left"><div class="pair"><button data-key="4,-1">↶　腕左旋</button><button data-key="4,1">腕右旋　↷</button></div>
 <div class="pad" data-axes="0,1"><div class="ring"><b>↑</b><b>→</b><b>↓</b><b>←</b><div class="cap"></div></div></div>
@@ -20,4 +25,4 @@
 <footer><div id="readings"></div><label>速度<input aria-label="速度" id="speed" type="range" min="10" max="100" step="5" value="40"><output>40%</output></label></footer>
 <dialog><h2>SO101 操作说明</h2><p id="guide">模拟模式只在浏览器内运行，不连接机械臂。横屏双手操作，拖动模型旋转视角，双指缩放。</p><p>按住摇杆或上方按钮移动，松手停止输入。速度滑块控制最大速度。停止会锁定输入，须主动恢复。</p><p>手机和 Jetson 连接同一 Wi-Fi，iPhone 和 iPad 点「本地配对」，页面会自动转到 Jetson 并打开密码框。其他设备如有提示请允许访问本地网络。发现白臂后点「配对」并输入密码。若未发现，请确认 Jetson 服务已启动、浏览器支持局域网 WebSocket、路由器未隔离设备，再点「重新搜索」。软件停止不能代替物理断电。</p><button id="ok">知道了</button></dialog>
 <dialog id="pair"><form><h2>配对 SO101 白臂</h2><input type="password" inputmode="numeric" autocomplete="off" placeholder="配对密码" aria-label="配对密码" maxlength="16" required><p role="status"></p><div class="pair"><button type="button">取消</button><button type="submit">配对</button></div></form></dialog>
-<script type="module" src="app.js?v=4"></script></body></html>
+<script type="module" src="app.js?v=5"></script></body></html>

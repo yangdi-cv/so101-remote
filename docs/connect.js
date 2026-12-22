@@ -1,3 +1,4 @@
+import {cameras,closeFeeds} from './cameras.js?v=5'
 // Only this named companion is contacted. Never enumerate the LAN.
 export function discover(onPair) {
   const local='http://so101-white.local:8083'
@@ -11,12 +12,13 @@ export function discover(onPair) {
   const input=dialog.querySelector('input')
   const err=dialog.querySelector('p')
   const submit=dialog.querySelector('[type=submit]')
-  let ws, found=false, paired=false, driver, last, timer, nonce, delay, pending=false
+  let code,ws, found=false, paired=false, driver, last, timer, nonce, delay, pending=false
   const set=(label,disabled=false)=>{btn.textContent=label;btn.disabled=disabled}
   const send=(action,v)=> {
     if(ws?.readyState===1)ws.send(JSON.stringify({action,v,nonce,stamp:Date.now()}))
   }
   function fail(){
+    closeFeeds();code=null
     clearInterval(timer)
     const foundBeforeFailure=found
     found=false
@@ -36,7 +38,7 @@ export function discover(onPair) {
     ws.onmessage=e=>{
       const m=JSON.parse(e.data)
       if(m.echo){delay=Math.max(1,Date.now()-m.echo);return}
-      if(m.pairError){err.textContent=m.pairError;submit.disabled=false;input.select();return}
+      if(m.pairError){code=null;err.textContent=m.pairError;submit.disabled=false;input.select();return}
       if(m.pairedOK)return
       if(m.device!=='SO101-white-v1')return fail()
       if(!found){found=true;set('白臂 · 配对')}
@@ -49,6 +51,7 @@ export function discover(onPair) {
       if(!m.paired)return
       if(!paired){
         paired=true;dialog.close();set('已配对',true)
+        if(code){cameras(code);code=null}
         driver=onPair({
           command(action){if(action==='hold')pending=true;send(action)},
           neutral(){send('neutral',[0,0,0,0,0,0])}
@@ -74,6 +77,7 @@ export function discover(onPair) {
     e.preventDefault()
     if(!found||paired||!input.value)return
     submit.disabled=true;err.textContent='正在配对…'
+    code=input.value
     ws.send(JSON.stringify({action:'pair',pin:input.value}))
     input.value=''
   }
