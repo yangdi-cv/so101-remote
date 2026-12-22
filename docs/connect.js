@@ -1,5 +1,11 @@
 // Only this named companion is contacted. Never enumerate the LAN.
 export function discover(onPair) {
+  const local='http://so101-white.local:8083'
+  const entry=location.origin==='https://yangdi-cv.github.io'
+  const apple=/iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1)
+  let autoPair=location.origin===local && location.hash==='#pair'
+  let fallback=entry && apple
   const btn=document.querySelector('#discover')
   const dialog=document.querySelector('#pair')
   const input=dialog.querySelector('input')
@@ -12,12 +18,14 @@ export function discover(onPair) {
   }
   function fail(){
     clearInterval(timer)
+    const foundBeforeFailure=found
     found=false
     if(ws){ws.onclose=ws.onmessage=null;ws.close()}
     dialog.close()
     if(paired)driver.paint('offline',null,'连接中断，请检查白臂，重新配对',0)
     paired=false
-    set('重新搜索')
+    fallback=entry && !foundBeforeFailure
+    set(fallback?'本地配对':'重新搜索')
   }
   function scan(){
     set('搜索中…',true)
@@ -32,6 +40,11 @@ export function discover(onPair) {
       if(m.pairedOK)return
       if(m.device!=='SO101-white-v1')return fail()
       if(!found){found=true;set('白臂 · 配对')}
+      if(autoPair){
+        autoPair=false
+        history.replaceState(null,'',location.pathname)
+        btn.click()
+      }
       last=performance.now()
       if(!m.paired)return
       if(!paired){
@@ -66,9 +79,14 @@ export function discover(onPair) {
   }
   dialog.querySelector('[type=button]').onclick=()=>dialog.close()
   btn.onclick=()=>{
+    if(fallback){
+      location.assign(local+'/remote/index.html#pair')
+      return
+    }
     if(!found){scan();return}
     input.value='';submit.disabled=false;err.textContent='配对后先显示实时姿态，不会自动启用扭矩。'
     dialog.showModal();input.focus()
   }
-  scan()
+  if(fallback)set('本地配对')
+  else scan()
 }

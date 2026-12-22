@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {OrbitControls} from './vendor/OrbitControls.js'
 import {build} from './geometry.js'
-import {discover} from './connect.js'
+import {discover} from './connect.js?v=4'
 const $=s=>document.querySelector(s)
 let live=false,resetView=()=>{}
 const keys=['shoulder_pan','shoulder_lift','elbow_flex','wrist_flex','wrist_roll','gripper']
