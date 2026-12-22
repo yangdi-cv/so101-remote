@@ -32,8 +32,19 @@ $('#speed').oninput=()=>{$('output').value=$('#speed').value+'%'}
 $('#home').onclick=()=>{
  clear()
  if(!live){if(!stopped)pose=initial.slice();return}
- if(state==='idle'&&ready&&confirm('确认白臂已固定、周围无人、可立即断电？解锁将启用扭矩并保持当前位置。'))driver.command('start')
- else if(state==='holding'&&confirm('请先托稳白臂。确认关闭扭矩？'))driver.command('release')
+ const current=state
+ if(!ready||!['idle','holding'].includes(current))return
+ const modal=document.createElement('dialog')
+ const unlocking=current==='idle'
+ modal.innerHTML='<h2>'+(unlocking?'解锁白臂':'关闭扭矩')+'</h2><p>'+(unlocking?'确认白臂已固定、工作区无人、可立即断电。解锁将启用扭矩并保持当前位置。':'必须先托稳白臂，关闭扭矩后可能下落。')+'</p><button>取消</button><br><button>'+(unlocking?'已确认，解锁':'已托稳，松劲')+'</button>'
+ document.body.append(modal)
+ modal.onclose=()=>modal.remove()
+ modal.querySelector('button').onclick=()=>modal.close()
+ modal.querySelector('button:last-child').onclick=()=>{
+  modal.close()
+  if(current===state&&!document.hidden)driver.command(unlocking?'start':'release')
+ }
+ modal.showModal()
 }
 function pause(){clear();if(live&&state==='running')lock()}
 window.addEventListener('blur',pause);window.addEventListener('pagehide',pause)
@@ -116,7 +127,7 @@ async function start(){
  })
  if(live){
   driver=window.jetsonMode(vector,(s,j,msg,delay)=>{
-   if(state!==s)clear()
+   if(state!==s){clear();document.querySelectorAll('dialog[open]').forEach(d=>d.close())}
    state=s;if(j)pose=keys.map(k=>j[k])
    $('#mode').textContent='真机 · '+({idle:'只读',running:'控制中',holding:'保持',offline:'离线',busy:'占用'}[s]||'等待')
    $('#home').textContent=s==='holding'?'托稳并松劲':s==='running'?'已解锁':'解锁控制'
